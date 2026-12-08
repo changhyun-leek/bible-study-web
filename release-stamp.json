@@ -1,11 +1,1 @@
-{
-  "id": "9df055c1-6b2f-4168-a3af-c84da4098f37",
-  "at": "2026-12-07T14:00:49.809Z",
-  "version": "2.2.1",
-  "git": "bcfb67d",
-  "aquinas": {
-    "works": 17,
-    "pages": 1397
-  },
-  "builtBy": "github-actions"
-}
+{"id":"25964615-94e2-4b7d-bc38-0f93a9b82fd9","at":"2026-12-08T07:12:42.143Z","version":"2.2.2","git":"fcc1f796de7bea852887230fdcf0e60ad0712f5b","aquinas":{"works":17,"pages":1397},"preview":false}
