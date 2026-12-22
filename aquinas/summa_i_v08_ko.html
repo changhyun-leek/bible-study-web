@@ -985,7 +985,7 @@ body.printing.show-latin .parallel-pair.stacked-long .parallel-latin {
   let layoutRevision = 0;
   let resizeTimer = null;
   let wheelLocked = false;
-  let touchStartX = null;
+  let touchStart = null;
   let sourceHtml = '';
   let sourceTemplate = null;
   let printing = false;
@@ -1288,12 +1288,23 @@ body.printing.show-latin .parallel-pair.stacked-long .parallel-latin {
     turn(amount > 0 ? 1 : -1);
     setTimeout(() => { wheelLocked = false; }, 360);
   }, { passive: false });
-  stage.addEventListener('touchstart', event => { touchStartX = printing ? null : (event.changedTouches[0]?.clientX ?? null); }, { passive: true });
+  /* 한 손가락으로 옆으로 민 경우만 책장을 넘긴다. 세로·대각선 끌기, 두 손가락 확대,
+     확대한 화면 옮기기, 글자 선택은 넘김으로 보지 않는다. */
+  stage.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    touchStart = !printing && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  stage.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
   stage.addEventListener('touchend', event => {
-    if (printing || touchStartX == null) return;
-    const distance = (event.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
-    touchStartX = null;
-    if (Math.abs(distance) >= 48) turn(distance < 0 ? 1 : -1);
+    const start = touchStart;
+    const touch = event.changedTouches[0];
+    touchStart = null;
+    if (printing || !start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+    if ((window.visualViewport?.scale ?? 1) > 1.05 || window.getSelection()?.toString()) return;
+    turn(dx < 0 ? 1 : -1);
   }, { passive: true });
 
   window.addEventListener('resize', () => {
